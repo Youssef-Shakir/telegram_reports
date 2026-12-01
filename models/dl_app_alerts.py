@@ -151,12 +151,16 @@ class PosSession(models.Model):
         the session, the discount table, top products; sales PDF attached), whatever the Telegram route;
         Telegram as before unless switched off."""
         self.ensure_one()
-        pdf = self._session_pdf_content()
+        sales_pdf = self._session_pdf_content()
         title, card = self._dl_app_session_card()
+        report = self._dl_app_session_pdf(sales_pdf)
+        if report:
+            file = ('Session_Report_%s.pdf' % self.name.replace('/', '-'), report, 'application/pdf')
+        else:
+            file = ('POS_Sales_%s.pdf' % self.name, sales_pdf, 'application/pdf') if sales_pdf else None
         self.env['donialink.app.message']._dl_from_telegram(
             'pos_session', self._prepare_session_summary_message(single=True), self.company_id,
-            title=title, html_body=card,
-            file=('POS_Sales_%s.pdf' % self.name, pdf, 'application/pdf') if pdf else None,
+            title=title, html_body=card, file=file,
             url='/odoo/pos.session/%s' % self.id)
         if self.company_id._telegram_off():
             return True

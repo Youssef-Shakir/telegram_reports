@@ -58,7 +58,9 @@ class TestDlAppCards(TransactionCase):
             self.assertIn(piece, body, piece)
         self.assertNotIn('<br><br>', body, 'not the Telegram text')
         self.assertTrue(message.preview.startswith('المبيعات'), 'the notification shows the key figures first')
-        self.assertEqual(message.attachment_id.name, 'POS_Sales_%s.pdf' % self.session.name)
+        self.assertEqual(message.attachment_id.name, 'Session_Report_%s.pdf' % self.session.name.replace('/', '-'))
+        self.assertTrue(message.attachment_id.raw.startswith(b'%PDF'), 'one PDF with all the details')
+        self.assertIn('المصاريف والإيداعات', body, 'a section just for the cash in / out')
 
     def test_cancelled_order_card(self):
         order = self._order(qty=3, state='cancel')

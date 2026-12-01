@@ -98,7 +98,7 @@ class TestDlAppAlerts(TransactionCase):
             session._send_session_report()
         message = self._messages('pos_session')
         self.assertEqual(len(message), 1)
-        self.assertEqual(message.attachment_id.name, 'POS_Sales_%s.pdf' % session.name)
+        self.assertEqual(message.attachment_id.name, 'Session_Report_%s.pdf' % session.name.replace('/', '-'))
         self.assertEqual(message.url, '/odoo/pos.session/%s' % session.id)
         self.assertEqual(self.telegram.call_count, 1, 'the summary on Telegram, not a second app message')
 
